@@ -1,0 +1,1463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ESP32 Studio — Hardware IDE</title>
+  <link rel="icon" type="image/png" href="icon-512.png">
+
+  <!-- Google Fonts: Inter & JetBrains Mono with Ligatures -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="styles.css">
+  <link rel="manifest" href="manifest.json">
+  
+  <!-- Monaco Editor AMD Loader -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.45.0/min/vs/loader.min.js"></script>
+</head>
+<body>
+  <div id="app-container">
+    
+    <!-- ====================================================================
+         NATIVE IDE MENU BAR (FILE, EDIT, SKETCH, HARDWARE, VIEW, AI AGENT, HELP)
+         ==================================================================== -->
+    <nav id="main-menu-bar" class="ide-menu-bar">
+      <!-- App Brand -->
+      <div class="menu-brand">
+        <div class="menu-brand-icon">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="4" width="16" height="16" rx="2"/>
+            <rect x="9" y="9" width="6" height="6"/>
+            <line x1="9" y1="1" x2="9" y2="4"/>
+            <line x1="15" y1="1" x2="15" y2="4"/>
+            <line x1="9" y1="20" x2="9" y2="23"/>
+            <line x1="15" y1="20" x2="15" y2="23"/>
+          </svg>
+        </div>
+        <span class="menu-brand-title">ESP32 Studio</span>
+        <span class="menu-brand-tag">IDE</span>
+      </div>
+
+      <!-- Menus List (Clear & Separate Functions) -->
+      <div class="menu-items-group">
+        <!-- 1. File Menu -->
+        <div class="menu-dropdown-wrapper" data-menu="file">
+          <button class="menu-trigger-btn" id="menu-btn-file">File ▾</button>
+          <div class="menu-dropdown-content" id="menu-dropdown-file">
+            <button class="menu-item-btn" id="menu-file-welcome">
+              <span class="menu-item-icon">🏠</span>
+              <span class="menu-item-label">Welcome / Getting Started</span>
+            </button>
+            <div class="menu-divider"></div>
+            <button class="menu-item-btn" id="menu-file-new">
+              <span class="menu-item-icon">📄</span>
+              <span class="menu-item-label">New Sketch</span>
+              <span class="menu-shortcut">Ctrl+N</span>
+            </button>
+            <button class="menu-item-btn" id="menu-file-open">
+              <span class="menu-item-icon">📂</span>
+              <span class="menu-item-label">Open / Upload File...</span>
+              <span class="menu-shortcut">Ctrl+O</span>
+            </button>
+            <div class="menu-divider"></div>
+            <button class="menu-item-btn" id="menu-file-save">
+              <span class="menu-item-icon">💾</span>
+              <span class="menu-item-label">Save main.ino</span>
+              <span class="menu-shortcut">Ctrl+S</span>
+            </button>
+            <button class="menu-item-btn" id="menu-file-download">
+              <span class="menu-item-icon">📥</span>
+              <span class="menu-item-label">Download main.ino</span>
+            </button>
+            <div class="menu-divider"></div>
+            <button class="menu-item-btn" id="menu-file-copy">
+              <span class="menu-item-icon">📋</span>
+              <span class="menu-item-label">Copy All Code</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 2. Edit Menu -->
+        <div class="menu-dropdown-wrapper" data-menu="edit">
+          <button class="menu-trigger-btn" id="menu-btn-edit">Edit ▾</button>
+          <div class="menu-dropdown-content" id="menu-dropdown-edit">
+            <button class="menu-item-btn" id="menu-edit-undo">
+              <span class="menu-item-icon">↩️</span>
+              <span class="menu-item-label">Undo</span>
+              <span class="menu-shortcut">Ctrl+Z</span>
+            </button>
+            <button class="menu-item-btn" id="menu-edit-redo">
+              <span class="menu-item-icon">↪️</span>
+              <span class="menu-item-label">Redo</span>
+              <span class="menu-shortcut">Ctrl+Y</span>
+            </button>
+            <div class="menu-divider"></div>
+            <button class="menu-item-btn" id="menu-edit-format">
+              <span class="menu-item-icon">🧹</span>
+              <span class="menu-item-label">Format Document (Clang-Format)</span>
+              <span class="menu-shortcut">Shift+Alt+F</span>
+            </button>
+            <button class="menu-item-btn" id="menu-edit-clear">
+              <span class="menu-item-icon">📑</span>
+              <span class="menu-item-label">Clear Editor Code</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 3. Sketch Menu -->
+        <div class="menu-dropdown-wrapper" data-menu="sketch">
+          <button class="menu-trigger-btn" id="menu-btn-sketch">Sketch ▾</button>
+          <div class="menu-dropdown-content" id="menu-dropdown-sketch">
+            <button class="menu-item-btn" id="menu-sketch-verify">
+              <span class="menu-item-icon">⚙️</span>
+              <span class="menu-item-label">Verify / Compile</span>
+              <span class="menu-shortcut">Ctrl+R</span>
+            </button>
+            <button class="menu-item-btn" id="menu-sketch-upload" style="color: #10b981; font-weight: 600;">
+              <span class="menu-item-icon">⚡</span>
+              <span class="menu-item-label">Upload Code to ESP</span>
+              <span class="menu-shortcut">Ctrl+U</span>
+            </button>
+            <button class="menu-item-btn" id="menu-sketch-run" style="color: #38bdf8; font-weight: 600;">
+              <span class="menu-item-icon">🚀</span>
+              <span class="menu-item-label">1-Click Run (Build + Upload + Monitor)</span>
+              <span class="menu-shortcut">F5</span>
+            </button>
+            <div class="menu-divider"></div>
+            <button class="menu-item-btn" id="menu-sketch-include">
+              <span class="menu-item-icon">📦</span>
+              <span class="menu-item-label">Include Library Manager...</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 4. Hardware Menu -->
+        <div class="menu-dropdown-wrapper" data-menu="hardware">
+          <button class="menu-trigger-btn" id="menu-btn-hardware">Hardware ▾</button>
+          <div class="menu-dropdown-content" id="menu-dropdown-hardware">
+            <button class="menu-item-btn" id="menu-tools-detect">
+              <span class="menu-item-icon">🔍</span>
+              <span class="menu-item-label">Auto-Detect Connected ESP</span>
+            </button>
+            <button class="menu-item-btn" id="menu-hardware-pinout" style="color: #38bdf8; font-weight: 600;">
+              <span class="menu-item-icon">📍</span>
+              <span class="menu-item-label">Pinout & Port Wiring Diagram (All Pins)</span>
+              <span class="menu-shortcut">Ctrl+P</span>
+            </button>
+            <button class="menu-item-btn" id="menu-tools-inspector">
+              <span class="menu-item-icon">📊</span>
+              <span class="menu-item-label">Hardware Port & Chip Specs Inspector</span>
+            </button>
+            <button class="menu-item-btn" id="menu-tools-connect">
+              <span class="menu-item-icon">🔌</span>
+              <span class="menu-item-label">Connect / Disconnect COM Port</span>
+            </button>
+            <div class="menu-divider"></div>
+            <button class="menu-item-btn" id="menu-tools-reset">
+              <span class="menu-item-icon">🔄</span>
+              <span class="menu-item-label">Reset ESP (EN / RTS Pin)</span>
+            </button>
+            <button class="menu-item-btn" id="menu-tools-booterror">
+              <span class="menu-item-icon">⚠️</span>
+              <span class="menu-item-label">Toggle BOOT Button Error Simulator</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 5. View Menu -->
+        <div class="menu-dropdown-wrapper" data-menu="view">
+          <button class="menu-trigger-btn" id="menu-btn-view">View ▾</button>
+          <div class="menu-dropdown-content" id="menu-dropdown-view">
+            <button class="menu-item-btn" id="menu-view-sidebar">
+              <span class="menu-item-icon">📚</span>
+              <span class="menu-item-label">Toggle Left Sidebar</span>
+            </button>
+            <button class="menu-item-btn" id="menu-view-build">
+              <span class="menu-item-icon">🔨</span>
+              <span class="menu-item-label">Build Output Console</span>
+            </button>
+            <button class="menu-item-btn" id="menu-tools-serial">
+              <span class="menu-item-icon">📟</span>
+              <span class="menu-item-label">Serial Monitor</span>
+              <span class="menu-shortcut">Ctrl+Shift+M</span>
+            </button>
+            <button class="menu-item-btn" id="menu-tools-plotter">
+              <span class="menu-item-icon">📈</span>
+              <span class="menu-item-label">Serial Plotter (Real-Time Graph)</span>
+            </button>
+            <button class="menu-item-btn" id="menu-view-ai">
+              <span class="menu-item-icon">🤖</span>
+              <span class="menu-item-label">Toggle AI Assistant Panel</span>
+              <span class="menu-shortcut">Ctrl+I</span>
+            </button>
+            <div class="menu-divider"></div>
+            <button class="menu-item-btn" id="menu-theme-light">
+              <span class="menu-item-icon">☀️</span>
+              <span class="menu-item-label">White / Light Theme</span>
+            </button>
+            <button class="menu-item-btn" id="menu-theme-dark">
+              <span class="menu-item-icon">🌙</span>
+              <span class="menu-item-label">Dark Theme (One Dark Pro)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 6. AI Agent Menu -->
+        <div class="menu-dropdown-wrapper" data-menu="ai">
+          <button class="menu-trigger-btn" id="menu-btn-ai">AI Agent ▾</button>
+          <div class="menu-dropdown-content" id="menu-dropdown-ai">
+            <button class="menu-item-btn" id="menu-ai-open">
+              <span class="menu-item-icon">🤖</span>
+              <span class="menu-item-label">Open AI Coding Agent</span>
+              <span class="menu-shortcut">Ctrl+I</span>
+            </button>
+            <button class="menu-item-btn" id="menu-ai-autocode">
+              <span class="menu-item-icon">⚡</span>
+              <span class="menu-item-label">Autonomous Code Generator</span>
+            </button>
+            <button class="menu-item-btn" id="menu-ai-safety">
+              <span class="menu-item-icon">🔌</span>
+              <span class="menu-item-label">Circuit & Pin Safety Advisor</span>
+            </button>
+            <button class="menu-item-btn" id="menu-ai-fix">
+              <span class="menu-item-icon">🛠️</span>
+              <span class="menu-item-label">Compiler Error Auto-Fixer</span>
+            </button>
+            <div class="menu-divider"></div>
+            <button class="menu-item-btn" id="menu-ai-clear">
+              <span class="menu-item-icon">🗑️</span>
+              <span class="menu-item-label">Clear Conversation</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 7. Help Menu -->
+        <div class="menu-dropdown-wrapper" data-menu="help">
+          <button class="menu-trigger-btn" id="menu-btn-help">Help ▾</button>
+          <div class="menu-dropdown-content" id="menu-dropdown-help">
+            <button class="menu-item-btn" id="menu-help-welcome">
+              <span class="menu-item-icon">🏠</span>
+              <span class="menu-item-label">Welcome Screen / Getting Started</span>
+            </button>
+            <div class="menu-divider"></div>
+            <button class="menu-item-btn" id="menu-help-steps">
+              <span class="menu-item-icon">📋</span>
+              <span class="menu-item-label">Hardware Connection Steps</span>
+            </button>
+            <button class="menu-item-btn" id="menu-help-pinout" style="color: #38bdf8; font-weight: 600;">
+              <span class="menu-item-icon">📍</span>
+              <span class="menu-item-label">Board Pinout & Hardware Architecture</span>
+              <span class="menu-shortcut">Ctrl+P</span>
+            </button>
+            <button class="menu-item-btn" id="menu-help-shortcuts">
+              <span class="menu-item-icon">⌨️</span>
+              <span class="menu-item-label">Keyboard Shortcuts Cheat Sheet</span>
+            </button>
+            <div class="menu-divider"></div>
+            <button class="menu-item-btn" id="menu-help-about">
+              <span class="menu-item-icon">ℹ️</span>
+              <span class="menu-item-label">About ESP32 Studio</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Menu Right Status Info -->
+      <div class="menu-bar-right">
+        <span class="menu-env-tag">Edge Native</span>
+        <span class="menu-version-tag">v2.4 IDE</span>
+      </div>
+    </nav>
+
+    <!-- ====================================================================
+         STREAMLINED ACTION DASHBOARD (DETECT, COMPILE, UPLOAD MAIN ACTIONS)
+         ==================================================================== -->
+    <div id="action-toolbar" class="ide-action-toolbar dashboard-main">
+      <!-- 1. The Core Action Trio: DETECT, COMPILE, UPLOAD -->
+      <div class="dashboard-primary-actions">
+        <!-- 1. DETECT ESP BUTTON -->
+        <button id="btn-detect-esp" class="tb-btn tb-btn-detect-main" title="Probe Serial Ports & Detect Connected ESP Hardware">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+            <circle cx="11" cy="11" r="8"/>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          <span id="btn-detect-text">Detect ESP</span>
+        </button>
+
+        <!-- 2. COMPILE / VERIFY BUTTON -->
+        <button id="btn-compile" class="tb-btn tb-btn-compile-main" title="Verify sketch and compile C++ code (Ctrl+R)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+          <span id="btn-compile-text">Compile</span>
+        </button>
+
+        <!-- 3. UPLOAD / FLASH BUTTON -->
+        <button id="btn-flash" class="tb-btn tb-btn-upload-main" title="Upload compiled firmware to connected ESP board (Ctrl+U)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+            <line x1="12" y1="19" x2="12" y2="5"/>
+            <polyline points="5 12 12 5 19 12"/>
+          </svg>
+          <span id="btn-flash-text">Upload</span>
+        </button>
+      </div>
+
+      <div class="dashboard-vdivider"></div>
+
+      <!-- 2. Target Hardware Dropdown & Status Badge -->
+      <div class="dashboard-target-center">
+        <!-- Target Board Selector -->
+        <div class="target-select-wrapper">
+          <label class="tb-label" for="select-board">Board:</label>
+          <select id="select-board" class="tb-select-board" title="Select Target ESP Hardware Model">
+            <option value="esp32-devkit" selected>ESP32 DevKit V1 (ESP-WROOM-32)</option>
+            <option value="esp32-s3">ESP32-S3 DevKitC-1 (AI Vector + USB OTG)</option>
+            <option value="esp32-c3">ESP32-C3 SuperMini (RISC-V 160MHz)</option>
+            <option value="esp32-cam">ESP32-CAM (AI-Thinker OV2640 + PSRAM)</option>
+            <option value="esp32-c6">ESP32-C6 DevKit (Wi-Fi 6 + Zigbee/Thread)</option>
+            <option value="esp8266-nodemcu">ESP8266 NodeMCU V3 (ESP-12E)</option>
+          </select>
+        </div>
+
+        <!-- Target Port & Chip Status Pill (Interactive) -->
+        <div id="status-indicator-pill" class="tb-status-pill" title="Click to open Hardware Specs & Port Inspector">
+          <span id="status-dot" class="status-dot disconnected"></span>
+          <span id="status-text">🔴 No ESP Detected</span>
+          <span id="status-chip-tag" class="status-chip-tag offline">OFFLINE</span>
+          <div class="io-leds-group">
+            <span id="io-tx-led" class="io-dot">TX</span>
+            <span id="io-rx-led" class="io-dot">RX</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Minimal Clean Right Controls -->
+      <div class="dashboard-tools-right">
+        <!-- Theme Switcher -->
+        <button id="btn-toggle-theme" class="tb-btn tb-btn-tool" title="Switch Theme (Light / Dark)">
+          <span id="theme-toggle-icon">☀️</span>
+        </button>
+
+        <!-- Hidden hooks for shortcut and menu delegation -->
+        <button id="btn-one-click-run" style="display: none;"></button>
+        <button id="btn-quick-toggle-terminal" style="display: none;"></button>
+        <button id="btn-toggle-ai-agent" style="display: none;"></button>
+        <input type="file" id="code-file-picker" accept=".ino,.cpp,.c,.h,.txt" style="display:none;" />
+      </div>
+    </div>
+
+    <!-- ====================================================================
+         LIVE WORKFLOW PROCESS PROGRESS BAR WITH PERCENTAGE
+         ==================================================================== -->
+    <div id="workflow-progress-wrapper" class="workflow-progress-wrapper idle">
+      <div class="progress-info-row">
+        <div class="progress-info-left">
+          <span id="workflow-progress-spinner" class="progress-spinner"></span>
+          <span id="workflow-progress-stage" class="progress-stage-text">Ready</span>
+        </div>
+        <div class="progress-info-right">
+          <span id="workflow-progress-percent" class="progress-percent-badge">0%</span>
+        </div>
+      </div>
+      <div class="progress-track">
+        <div id="workflow-progress-fill" class="progress-fill"></div>
+      </div>
+    </div>
+
+    <!-- ====================================================================
+         MAIN 3-PANE WORKSPACE
+         ==================================================================== -->
+    <main id="workspace-area">
+
+      <!-- ================================================================
+           LEFT SIDEBAR (RESOURCES & SETTINGS - MINIMIZED BY DEFAULT)
+           ================================================================ -->
+      <aside id="left-sidebar" class="collapsed">
+        <!-- Sidebar Navigation Tabs -->
+        <div class="sidebar-tabs">
+          <button class="sidebar-tab-btn active" data-tab="libraries">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m16 6 4 14"/>
+              <path d="M12 6v14"/>
+              <path d="M8 8v12"/>
+              <path d="M4 4v16"/>
+            </svg>
+            Libraries
+          </button>
+          <button class="sidebar-tab-btn" data-tab="pinout">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="4" width="16" height="16" rx="2"/>
+              <circle cx="9" cy="9" r="1"/>
+              <circle cx="15" cy="9" r="1"/>
+              <circle cx="9" cy="15" r="1"/>
+              <circle cx="15" cy="15" r="1"/>
+            </svg>
+            Pinout Ref
+          </button>
+          <button class="sidebar-tab-btn" data-tab="settings">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1Z"/>
+            </svg>
+            Board Config
+          </button>
+          <button class="sidebar-collapse-btn" id="btn-collapse-sidebar" title="Minimize / Collapse Sidebar (Ctrl+B)">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+          </button>
+        </div>
+
+        <!-- 1. LIBRARY EXPLORER VIEW -->
+        <div id="view-libraries" class="sidebar-content-view active">
+          <div class="lib-search-box">
+            <div class="search-input-wrapper">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8"/>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+              </svg>
+              <input type="text" id="lib-search-input" class="search-input" placeholder="Search ESP32 libraries (e.g. BME280, WiFi)...">
+              <button id="lib-search-clear" class="search-clear-btn">&times;</button>
+            </div>
+            
+            <div class="lib-categories-chips">
+              <button class="chip-btn active" data-cat="all">All</button>
+              <button class="chip-btn" data-cat="Sensors">Sensors</button>
+              <button class="chip-btn" data-cat="Display">Display</button>
+              <button class="chip-btn" data-cat="Networking">Networking</button>
+              <button class="chip-btn" data-cat="IoT & Cloud">IoT & Cloud</button>
+              <button class="chip-btn" data-cat="Actuators">Actuators</button>
+              <button class="chip-btn" data-cat="Storage">Storage</button>
+            </div>
+          </div>
+
+          <!-- Dynamic Libraries List -->
+          <div id="libraries-list" class="libraries-list">
+            <!-- Rendered by JavaScript -->
+          </div>
+        </div>
+
+        <!-- 2. PINOUT QUICK-REFERENCE VIEW -->
+        <div id="view-pinout" class="sidebar-content-view">
+          <div class="pinout-container">
+            <div class="pinout-header-info">
+              <div class="pinout-title-row">
+                <h4>ESP32 Pinout Quick-Reference</h4>
+                <button id="btn-open-pinout-modal" class="btn-editor-action" title="View Full High-Res Pinout Diagram">
+                  🔍 High-Res View
+                </button>
+              </div>
+              <p style="font-size: 11px; color: var(--text-muted); line-height: 1.4;">
+                Click any pin to copy its <code>#define</code> or inspect hardware capabilities and strapping warnings.
+              </p>
+
+              <!-- Pin Category Filters -->
+              <div class="pinout-filters">
+                <button class="pin-filter-chip active" data-filter="all">All Pins</button>
+                <button class="pin-filter-chip" data-filter="power">Power</button>
+                <button class="pin-filter-chip" data-filter="analog">ADC/DAC</button>
+                <button class="pin-filter-chip" data-filter="i2c">I2C (SDA/SCL)</button>
+                <button class="pin-filter-chip" data-filter="spi">SPI</button>
+                <button class="pin-filter-chip" data-filter="serial">UART</button>
+                <button class="pin-filter-chip" data-filter="strapping">Strapping</button>
+              </div>
+            </div>
+
+            <!-- Visual Pinout Interactive Map -->
+            <div class="esp32-visual-board">
+              <div class="board-chip-header">
+                <span style="font-size: 10px; color: var(--text-muted);">ESP32 DevKit V1 (30-Pin)</span>
+                <span class="board-mcu-badge">ESP-WROOM-32</span>
+              </div>
+
+              <div class="pinout-dual-columns">
+                <!-- Left Pins -->
+                <div id="pinout-col-left" class="pinout-col left"></div>
+                <!-- Right Pins -->
+                <div id="pinout-col-right" class="pinout-col right"></div>
+              </div>
+            </div>
+
+            <!-- Selected Pin Detail Card -->
+            <div id="pin-detail-box" class="pin-detail-box">
+              <div class="pin-detail-title">
+                <span id="pin-detail-name">Select a Pin</span>
+                <span id="pin-detail-type" class="brand-badge">GPIO</span>
+              </div>
+              <p id="pin-detail-desc" class="pin-detail-desc">
+                Hover or click any pin above to see functions, ADC channels, I2C/SPI buses, and boot strapping rules.
+              </p>
+              <button id="btn-copy-pin-snippet" class="pin-copy-snippet-btn">
+                📋 Copy #define to Editor
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. BOARD & HARDWARE CONFIG VIEW -->
+        <div id="view-settings" class="sidebar-content-view">
+          <div style="padding: 16px; display: flex; flex-direction: column; gap: 14px; overflow-y: auto;">
+            <div>
+              <label style="font-weight: 600; font-size: 11.5px; color: var(--text-secondary); display: block; margin-bottom: 5px;">CPU Frequency</label>
+              <select class="select-board" style="width: 100%;">
+                <option selected>240 MHz (WiFi/BT Full Performance)</option>
+                <option>160 MHz (Balanced Power)</option>
+                <option>80 MHz (Low Power Telemetry)</option>
+              </select>
+            </div>
+
+            <div>
+              <label style="font-weight: 600; font-size: 11.5px; color: var(--text-secondary); display: block; margin-bottom: 5px;">Flash Size & Speed</label>
+              <select class="select-board" style="width: 100%;">
+                <option selected>4MB (QIO 80MHz)</option>
+                <option>8MB (QIO 80MHz)</option>
+                <option>16MB (QIO 80MHz)</option>
+              </select>
+            </div>
+
+            <div>
+              <label style="font-weight: 600; font-size: 11.5px; color: var(--text-secondary); display: block; margin-bottom: 5px;">Partition Scheme</label>
+              <select class="select-board" style="width: 100%;">
+                <option selected>Default 4MB with SPIFFS (1.2MB APP / 1.5MB SPIFFS)</option>
+                <option>Minimal SPIFFS (1.9MB APP with OTA / 190KB SPIFFS)</option>
+                <option>Huge APP (3MB No OTA / 1MB SPIFFS)</option>
+                <option>No OTA (2MB APP / 2MB SPIFFS)</option>
+              </select>
+            </div>
+
+            <div>
+              <label style="font-weight: 600; font-size: 11.5px; color: var(--text-secondary); display: block; margin-bottom: 5px;">Upload Speed (Baud)</label>
+              <select class="select-board" style="width: 100%;">
+                <option selected>921,600 (High-Speed Turbo)</option>
+                <option>460,800 (Standard Fast)</option>
+                <option>115,200 (Safe Fallback)</option>
+              </select>
+            </div>
+
+            <div style="margin-top: 10px; padding: 12px; background: var(--bg-surface); border-radius: 6px; border: 1px solid var(--border-default);">
+              <span style="font-weight: 600; color: #38bdf8; display: block; margin-bottom: 4px;">Hardware Tip</span>
+              <p style="font-size: 11px; color: var(--text-secondary); line-height: 1.4;">
+                If flashing gets stuck on <code>Connecting........_____.....</code>, hold down the physical <strong>BOOT (GPIO 0)</strong> button until flashing starts.
+              </p>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- ================================================================
+           CENTER PANEL (THE MONACO EDITOR)
+           ================================================================ -->
+      <section id="center-panel">
+        <!-- Editor Tabs -->
+        <div class="editor-tab-bar">
+          <button id="btn-expand-sidebar" class="btn-expand-sidebar" title="Restore / Expand Sidebar (Ctrl+B)">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+            <span>Sidebar</span>
+          </button>
+          <div class="file-tabs-scroll">
+            <div class="file-tab active" data-file="main.ino">
+              <span>main.ino</span>
+              <span class="file-tab-close">&times;</span>
+            </div>
+            <div class="file-tab" data-file="config.h">
+              <span>config.h</span>
+              <span class="file-tab-close">&times;</span>
+            </div>
+            <div class="file-tab" data-file="secrets.h">
+              <span>secrets.h</span>
+              <span class="file-tab-close">&times;</span>
+            </div>
+          </div>
+
+          <div class="editor-quick-actions">
+            <span id="editor-save-status" class="editor-save-indicator" title="Current sketch status">
+              <span class="save-dot"></span> Saved
+            </span>
+            <button id="btn-copy-code" class="btn-editor-action" title="Copy code to clipboard">
+              📋 Copy
+            </button>
+            <button id="btn-header-ai-agent" class="btn-editor-action" title="Toggle AI Hardware Coder (Ctrl+I)" onclick="if(window.toggleAIPanel){window.toggleAIPanel()}else{var p=document.getElementById('ai-agent-panel');if(p){p.classList.toggle('collapsed');p.style.display=p.classList.contains('collapsed')?'none':'flex';}}" style="color: #c084fc; border-color: rgba(192, 132, 252, 0.4);">
+              🤖 AI Agent
+            </button>
+            <!-- Hidden compatibility anchors for existing event hooks -->
+            <div style="display:none;">
+              <button id="btn-quick-open-file"></button>
+              <button id="btn-quick-save-file"></button>
+              <button id="btn-editor-ai-code"></button>
+              <button id="btn-quick-insert-include"></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Breadcrumbs Navigation -->
+        <div class="editor-breadcrumbs">
+          <span class="breadcrumb-item">ESP32-Project</span>
+          <span>&rsaquo;</span>
+          <span class="breadcrumb-item">src</span>
+          <span>&rsaquo;</span>
+          <span class="breadcrumb-item" id="active-filename-breadcrumb" style="color: #38bdf8;">main.ino</span>
+        </div>
+
+        <!-- Hidden legacy connection banner container for script compatibility -->
+        <div id="connection-status-banner" style="display: none;">
+          <div id="banner-dot"></div>
+          <span id="banner-title"></span>
+          <span id="banner-details"></span>
+          <button id="btn-banner-detect"></button>
+          <button id="btn-banner-specs"></button>
+          <button id="btn-banner-connect"></button>
+        </div>
+
+        <!-- Monaco Editor Mount Target -->
+        <div id="monaco-editor-container"></div>
+
+        <!-- Status Footer Inside Editor -->
+        <div class="editor-status-footer">
+          <div class="editor-status-left">
+            <span id="editor-cursor-pos">Ln 1, Col 1</span>
+            <span class="status-badge">Spaces: 2</span>
+            <span class="status-badge">UTF-8</span>
+          </div>
+          <div class="editor-status-right">
+            <span class="status-badge">C++ (Arduino)</span>
+            <span class="status-badge" style="color: #98c379;">Ligatures Enabled</span>
+            <span class="status-badge">One Dark Pro</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           RIGHT PANEL: AUTONOMOUS ESP32 AI CODING AGENT
+           ================================================================ -->
+      <aside id="ai-agent-panel" class="ai-agent-panel collapsed">
+        <div class="ai-panel-header">
+          <div class="ai-header-title">
+            <div class="ai-avatar-icon">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M12 8V4H8"/>
+                <rect width="16" height="12" x="4" y="8" rx="2"/>
+                <path d="M2 14h2"/>
+                <path d="M20 14h2"/>
+                <path d="M15 13v2"/>
+                <path d="M9 13v2"/>
+              </svg>
+            </div>
+            <div>
+              <div style="font-weight: 700; font-size: 12.5px; color: #fff;">ESP32 AI Agent</div>
+              <div style="font-size: 10px; color: #c084fc;">Autonomous Hardware Coder</div>
+            </div>
+          </div>
+
+          <div style="display: flex; align-items: center; gap: 6px;">
+            <button id="btn-ai-clear-chat" class="btn-icon-tool" style="width: 26px; height: 26px;" title="Clear conversation">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+            </button>
+            <button id="btn-close-ai-panel" class="btn-icon-tool" style="width: 26px; height: 26px; cursor: pointer;" title="Close AI Panel (Esc)" onclick="if(window.toggleAIPanel){window.toggleAIPanel(false)}else{var p=document.getElementById('ai-agent-panel');if(p){p.classList.add('collapsed');p.style.display='none';}}">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="pointer-events: none;">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Mode / Model Selector -->
+        <div class="ai-model-selector-bar">
+          <select id="select-ai-mode" class="select-board" style="width: 100%; font-size: 11px;">
+            <option value="expert-engine" selected>🧠 Autonomous Coder (Hardware Expert)</option>
+            <option value="pin-advisor">🔌 Circuit & Pin Safety Advisor</option>
+            <option value="error-diagnoser">🛠️ Compiler Error Auto-Fixer</option>
+          </select>
+        </div>
+
+        <!-- Chat Stream -->
+        <div id="ai-chat-messages" class="ai-chat-messages">
+          <div class="ai-msg assistant">
+            <div class="ai-msg-header">
+              <span class="ai-agent-badge">AI CODER</span>
+              <span class="ai-msg-time">Ready</span>
+            </div>
+            <div class="ai-msg-content">
+              <p>👋 I am your <strong>ESP32 AI Coding Agent</strong>. I can write entire firmware sketches, configure hardware GPIOs safely, resolve libraries, and fix compilation errors automatically.</p>
+              <p style="margin-top: 6px; font-size: 11px; color: var(--text-secondary);">Click any starter recipe or enter what you want to build:</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Recipes -->
+        <div class="ai-quick-prompts">
+          <button class="ai-chip" data-prompt="Build a WiFi Web Server with buttons to toggle an LED on GPIO 2 and Relay on GPIO 4">🌐 Web Server & LED</button>
+          <button class="ai-chip" data-prompt="Read BME280 sensor and publish telemetry to MQTT broker every 5s">🌡️ MQTT Telemetry</button>
+          <button class="ai-chip" data-prompt="Create BLE GATT Server broadcasting telemetry packets">⚡ BLE Beacon</button>
+          <button class="ai-chip" data-prompt="Implement Deep Sleep mode with 10s timer and button wakeup on GPIO 33">💤 Deep Sleep</button>
+          <button class="ai-chip" data-prompt="Run FreeRTOS Dual-Core tasks: Core 0 sensor reading, Core 1 serial dispatch">🔄 FreeRTOS Multi-Core</button>
+          <button class="ai-chip" data-prompt="Drive SSD1306 128x64 OLED display using U8g2 library with animated metrics">📟 OLED Graphics</button>
+          <button class="ai-chip" data-prompt="Control SG90 Servo motor sweep on GPIO 18 using ESP32Servo">🦾 Servo Controller</button>
+        </div>
+
+        <!-- Input Box -->
+        <div class="ai-input-container">
+          <div class="ai-input-wrapper">
+            <textarea id="ai-prompt-input" class="ai-prompt-textarea" placeholder="Describe what you want the ESP32 to do..." rows="2"></textarea>
+            <div class="ai-input-actions">
+              <button id="btn-ai-auto-code" class="btn-ai-auto-code" title="Generate and automatically apply directly into the editor">
+                ⚡ Auto-Code
+              </button>
+              <button id="btn-ai-send" class="btn-ai-send" title="Send Prompt to Agent">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- ====================================================================
+         BOTTOM PANEL (SERIAL MONITOR & CONSOLE DRAWER)
+         ==================================================================== -->
+    <footer id="bottom-panel">
+      <!-- Drag Resize Handle -->
+      <div id="panel-resizer" class="panel-resize-handle"></div>
+
+      <!-- Drawer Header & Tabs -->
+      <div class="bottom-panel-header">
+        <div class="bottom-tabs-group">
+          <!-- Tab 1: Build Output -->
+          <button class="bottom-tab-btn active" data-drawer-tab="build">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="4 17 10 11 4 5"/>
+              <line x1="12" y1="19" x2="20" y2="19"/>
+            </svg>
+            <span>Build Output</span>
+            <span id="build-error-counter" class="tab-counter">0 errors</span>
+          </button>
+
+          <!-- Tab 2: Serial Monitor -->
+          <button class="bottom-tab-btn" data-drawer-tab="serial">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="2" width="20" height="8" rx="2" ry="2"/>
+              <rect x="2" y="14" width="20" height="8" rx="2" ry="2"/>
+              <line x1="6" y1="6" x2="6.01" y2="6"/>
+              <line x1="6" y1="18" x2="6.01" y2="18"/>
+            </svg>
+            <span>Serial Monitor</span>
+            <span id="serial-state-badge" class="tab-counter" style="color: #64748b;">Idle</span>
+          </button>
+
+          <!-- Tab 3: Serial Plotter -->
+          <button class="bottom-tab-btn" data-drawer-tab="plotter">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+            </svg>
+            <span>Serial Plotter</span>
+          </button>
+        </div>
+
+        <!-- Window Controls -->
+        <div class="bottom-window-controls">
+          <button id="btn-toggle-drawer" class="btn-drawer-ctrl" title="Minimize / Expand Panel">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="18 15 12 9 6 15"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Panel Body Container -->
+      <div class="bottom-panel-body">
+
+        <!-- TAB 1: BUILD OUTPUT -->
+        <div id="drawer-view-build" class="drawer-view active">
+          <div class="build-output-toolbar">
+            <div class="build-memory-stats">
+              <!-- Flash Gauge -->
+              <div class="memory-gauge">
+                <span style="color: var(--text-secondary);">Program Flash:</span>
+                <div class="gauge-bar-wrapper">
+                  <div id="flash-gauge-bar" class="gauge-bar-fill flash" style="width: 20%;"></div>
+                </div>
+                <span id="flash-gauge-text" style="font-family: var(--font-code); color: #38bdf8;">265 KB (20%)</span>
+              </div>
+
+              <!-- RAM Gauge -->
+              <div class="memory-gauge">
+                <span style="color: var(--text-secondary);">Dynamic RAM:</span>
+                <div class="gauge-bar-wrapper">
+                  <div id="ram-gauge-bar" class="gauge-bar-fill ram" style="width: 6.5%;"></div>
+                </div>
+                <span id="ram-gauge-text" style="font-family: var(--font-code); color: #a855f7;">21.4 KB (6.5%)</span>
+              </div>
+            </div>
+
+            <div style="display: flex; gap: 8px;">
+              <button id="btn-fix-build-ai" class="btn-fix-with-ai" title="Analyze compiler errors and automatically fix code">
+                🤖 Fix with AI Agent
+              </button>
+              <button id="btn-clear-build-logs" class="btn-editor-action">Clear Output</button>
+            </div>
+          </div>
+
+          <!-- Build Output Terminal -->
+          <div id="build-terminal" class="build-terminal">
+            <div class="log-line faint">ESP32 GCC Toolchain v8.4.0 (xtensa-esp32-elf) ready. Click [⚙️ Compile] to build.</div>
+          </div>
+        </div>
+
+        <!-- TAB 2: SERIAL MONITOR -->
+        <div id="drawer-view-serial" class="drawer-view">
+          <div class="serial-monitor-toolbar">
+            <div class="serial-tools-left">
+              <label class="serial-checkbox-label">
+                <input type="checkbox" id="serial-autoscroll" checked>
+                <span>Autoscroll</span>
+              </label>
+
+              <label class="serial-checkbox-label">
+                <input type="checkbox" id="serial-show-timestamps" checked>
+                <span>Show Timestamps</span>
+              </label>
+
+              <button id="btn-clear-serial" class="btn-editor-action">Clear</button>
+            </div>
+
+            <div class="serial-tools-right">
+              <label style="color: var(--text-muted); font-size: 11px;">Baud Rate:</label>
+              <select id="select-baud-rate" class="serial-select">
+                <option value="9600">9600 baud</option>
+                <option value="19200">19200 baud</option>
+                <option value="38400">38400 baud</option>
+                <option value="57600">57600 baud</option>
+                <option value="115200" selected>115200 baud</option>
+                <option value="230400">230400 baud</option>
+                <option value="921600">921600 baud</option>
+              </select>
+
+              <label style="color: var(--text-muted); font-size: 11px;">Line Ending:</label>
+              <select id="select-line-ending" class="serial-select">
+                <option value="both" selected>Both NL & CR</option>
+                <option value="newline">Newline (\n)</option>
+                <option value="cr">Carriage Return (\r)</option>
+                <option value="none">No line ending</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Terminal Stream Area -->
+          <div id="serial-terminal" class="serial-terminal">
+            <div class="serial-line">
+              <span class="serial-data faint">Serial Monitor ready. Connect COM Port or click Flash to begin receiving data.</span>
+            </div>
+          </div>
+
+          <!-- Quick Interactive Command Chips -->
+          <div class="quick-commands-chips">
+            <span style="font-size: 10px; color: var(--text-muted);">Quick Commands:</span>
+            <button class="quick-cmd-btn" data-cmd="STATUS">STATUS</button>
+            <button class="quick-cmd-btn" data-cmd="HELP">HELP</button>
+            <button class="quick-cmd-btn" data-cmd="LED ON">LED ON</button>
+            <button class="quick-cmd-btn" data-cmd="LED OFF">LED OFF</button>
+            <button class="quick-cmd-btn" data-cmd="READ_SENSORS">READ_SENSORS</button>
+            <button class="quick-cmd-btn" data-cmd="REBOOT">REBOOT</button>
+          </div>
+
+          <!-- Two-Way Communication Input Field -->
+          <div class="serial-input-bar">
+            <input type="text" id="serial-input" class="serial-send-input" placeholder="Type message or AT command to send to ESP32 (Press Enter)...">
+            <button id="btn-send-serial" class="btn-send-serial">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="22" y1="2" x2="11" y2="13"/>
+                <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+              </svg>
+              <span>Send</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- TAB 3: SERIAL PLOTTER -->
+        <div id="drawer-view-plotter" class="drawer-view">
+          <div class="serial-plotter-view">
+            <div class="plotter-legend">
+              <div class="legend-tag">
+                <span class="legend-dot" style="background: #38bdf8;"></span>
+                <span>Temperature (°C)</span>
+              </div>
+              <div class="legend-tag">
+                <span class="legend-dot" style="background: #10b981;"></span>
+                <span>Humidity (%)</span>
+              </div>
+              <div class="legend-tag">
+                <span class="legend-dot" style="background: #f59e0b;"></span>
+                <span>Pressure / 10 (hPa)</span>
+              </div>
+            </div>
+            <div class="plotter-canvas-container">
+              <canvas id="plotter-canvas"></canvas>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </footer>
+
+    <!-- ====================================================================
+         USER FEEDBACK (TOAST NOTIFICATIONS)
+         ==================================================================== -->
+    <div id="toast-container"></div>
+
+    <!-- ====================================================================
+         INTERACTIVE BOARD PINOUT & HARDWARE WIRING MODAL
+         ==================================================================== -->
+    <div id="pinout-modal" class="modal-overlay">
+      <div class="modal-dialog pinout-modal-dialog">
+        <!-- Modal Header -->
+        <div class="modal-header pinout-modal-header">
+          <div class="pinout-modal-title-wrap">
+            <span class="pinout-modal-icon">📍</span>
+            <div>
+              <div class="modal-title" id="pinout-modal-main-title">Interactive Board Pinout & Port Wiring Architecture</div>
+              <div class="pinout-modal-subtitle">Detailed pin-by-pin connection guide, electrical rules, and port wiring reference for all ESP boards</div>
+            </div>
+          </div>
+          <button id="btn-close-pinout-modal" class="btn-drawer-ctrl" style="font-size: 22px;">&times;</button>
+        </div>
+
+        <!-- Board Selection Pills & View Mode Bar -->
+        <div class="pinout-modal-toolbar">
+          <div class="pinout-board-selector" id="pinout-board-pills">
+            <span class="pinout-toolbar-label">Select Board:</span>
+            <button class="pinout-board-pill active" data-board="esp32-devkit">ESP32 DevKit V1</button>
+            <button class="pinout-board-pill" data-board="esp32-s3">ESP32-S3 (OTG & AI)</button>
+            <button class="pinout-board-pill" data-board="esp32-c3">ESP32-C3 SuperMini</button>
+            <button class="pinout-board-pill" data-board="esp32-cam">ESP32-CAM (AI-Thinker)</button>
+            <button class="pinout-board-pill" data-board="esp32-c6">ESP32-C6 (Wi-Fi 6)</button>
+            <button class="pinout-board-pill" data-board="esp8266-nodemcu">ESP8266 NodeMCU</button>
+          </div>
+
+          <div class="pinout-view-toggles">
+            <button class="pinout-view-btn active" id="btn-pinout-view-diagram">
+              <span>🖼️</span> Interactive Diagram
+            </button>
+            <button class="pinout-view-btn" id="btn-pinout-view-table">
+              <span>📋</span> All Pins Table
+            </button>
+          </div>
+        </div>
+
+        <!-- Filter & Search Sub-bar -->
+        <div class="pinout-filter-bar">
+          <div class="pinout-search-wrap">
+            <span class="pinout-search-icon">🔍</span>
+            <input type="text" id="pinout-search-input" placeholder="Search pin, port, or sensor (e.g. 21, SDA, ADC, Relay, 3V3, Reset, Touch)..." />
+            <button id="pinout-search-clear" class="search-clear-btn" style="display: none;">&times;</button>
+          </div>
+
+          <div class="pinout-category-chips" id="pinout-category-chips">
+            <button class="pinout-chip active" data-filter="all">All Pins & Ports</button>
+            <button class="pinout-chip" data-filter="safe">⚡ Safe GPIOs</button>
+            <button class="pinout-chip" data-filter="i2c">🌡️ I2C Bus</button>
+            <button class="pinout-chip" data-filter="spi">💾 SPI Bus</button>
+            <button class="pinout-chip" data-filter="analog">📈 Analog ADC / DAC</button>
+            <button class="pinout-chip" data-filter="serial">📟 UART Serial</button>
+            <button class="pinout-chip" data-filter="power">🔌 Power / GND</button>
+            <button class="pinout-chip" data-filter="strapping">⚠️ Strapping Pins</button>
+            <button class="pinout-chip" data-filter="input-only">📥 Input-Only</button>
+          </div>
+        </div>
+
+        <!-- Modal Body Content -->
+        <div class="modal-body pinout-modal-body">
+          <!-- VIEW 1: INTERACTIVE BOARD DIAGRAM & LIVE INSPECTOR -->
+          <div id="pinout-view-interactive" class="pinout-view-panel active">
+            <div class="pinout-split-layout">
+              <!-- Left: Visual Board SVG & Pin Columns -->
+              <div class="pinout-board-visual-area">
+                <!-- Physical Ports & Buttons Clickable Row -->
+                <div class="pinout-ports-bar" id="pinout-ports-bar">
+                  <div class="pinout-port-chip" data-port="usb" title="Click to inspect USB port connection & drivers">
+                    <span class="port-icon">🔌</span>
+                    <span class="port-name">USB Port (Micro-B/Type-C)</span>
+                    <span class="port-status">Power & Flashing</span>
+                  </div>
+                  <div class="pinout-port-chip" data-port="en" title="Click to inspect EN reset pin circuit">
+                    <span class="port-icon">🔄</span>
+                    <span class="port-name">EN Button</span>
+                    <span class="port-status">Reset Pin</span>
+                  </div>
+                  <div class="pinout-port-chip" data-port="boot" title="Click to inspect BOOT button & strapping">
+                    <span class="port-icon">⚡</span>
+                    <span class="port-name">BOOT Button</span>
+                    <span class="port-status">Download Mode</span>
+                  </div>
+                  <div class="pinout-port-chip" data-port="antenna" title="Click to inspect 2.4GHz RF guidelines">
+                    <span class="port-icon">📶</span>
+                    <span class="port-name">2.4GHz Antenna</span>
+                    <span class="port-status">Wi-Fi & BLE RF</span>
+                  </div>
+                </div>
+
+                <!-- Interactive Visual Board Graphic -->
+                <div class="pinout-board-schematic-wrap" id="pinout-board-schematic-wrap">
+                  <!-- Generated dynamically by initPinoutModal() -->
+                </div>
+              </div>
+
+              <!-- Right: Comprehensive Live Pin Connection Dossier -->
+              <div class="pinout-inspector-pane">
+                <div id="pinout-dossier-card" class="pinout-dossier-card">
+                  <!-- Rendered dynamically by JavaScript with all connection details -->
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- VIEW 2: COMPREHENSIVE ALL PINS & PORTS TABLE -->
+          <div id="pinout-view-table-panel" class="pinout-view-panel" style="display: none;">
+            <div class="pinout-table-wrapper">
+              <table class="pinout-full-table">
+                <thead>
+                  <tr>
+                    <th style="width: 110px;">Pin / Port</th>
+                    <th style="width: 85px;">Type</th>
+                    <th style="width: 140px;">Primary Functions</th>
+                    <th>What to Connect Here (Hardware & Sensors)</th>
+                    <th>Electrical Rules & Cautions</th>
+                    <th style="width: 110px;">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="pinout-full-table-body">
+                  <!-- Rendered dynamically by JavaScript -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Modal Footer -->
+        <div class="modal-footer pinout-modal-footer">
+          <div class="pinout-footer-rules">
+            <span class="rule-badge">⚠️ 3.3V Logic Level Max</span>
+            <span class="rule-badge">📡 ADC2 Inactive During Wi-Fi</span>
+            <span class="rule-badge">📥 GPIO 34-39 Input Only (No Pull-ups)</span>
+            <span class="rule-badge">⛔ Do Not Connect Flash Pins (GPIO 6-11)</span>
+          </div>
+          <div class="pinout-footer-actions">
+            <button id="btn-pinout-insert-code" class="btn-workflow btn-connect" style="height: 32px;">⚡ Insert Pin in Code</button>
+            <button id="btn-modal-close" class="btn-workflow" style="height: 32px; background: var(--bg-surface-hover); border: 1px solid var(--border-default);">Close Window</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====================================================================
+         HARDWARE SETUP STEPS & CONNECTION GUIDE MODAL
+         ==================================================================== -->
+    <div id="hardware-setup-modal" class="modal-overlay">
+      <div class="modal-dialog" style="max-width: 820px;">
+        <div class="modal-header">
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <span style="font-size: 18px;">📋</span>
+            <div>
+              <div class="modal-title">Hardware Setup Checklist & Steps to Carry Out</div>
+              <div style="font-size: 11px; color: var(--text-secondary);">Step-by-step procedure to connect, configure, code, and flash your ESP board.</div>
+            </div>
+          </div>
+          <button id="btn-close-setup-modal" class="btn-drawer-ctrl" style="font-size: 18px;">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="setup-guide-steps-list">
+            <!-- Step 1 -->
+            <div class="setup-step-card active-step">
+              <div class="step-num-badge">1</div>
+              <div class="step-content">
+                <div class="step-title">
+                  <span>Step 1: Select Your Target Board Module</span>
+                  <span class="brand-badge">Required</span>
+                </div>
+                <div class="step-desc">
+                  Choose your board in the top-left dropdown (e.g. <code>ESP32 DevKit V1</code>, <code>ESP32-S3</code>, <code>ESP32-C3 SuperMini</code>, <code>ESP32-CAM</code>, <code>ESP32-C6</code>, or <code>ESP8266 NodeMCU</code>).
+                  The IDE immediately configures the correct pinout, MCU architecture, and library headers.
+                </div>
+              </div>
+            </div>
+
+            <!-- Step 2 -->
+            <div class="setup-step-card">
+              <div class="step-num-badge">2</div>
+              <div class="step-content">
+                <div class="step-title">
+                  <span>Step 2: Connect Hardware via USB Data Cable</span>
+                  <span class="brand-badge">Physical Wiring</span>
+                </div>
+                <div class="step-desc">
+                  Plug your ESP module into your computer using a Micro-USB or USB-C <strong>DATA cable</strong>.
+                  The board's power LED (usually Red or Blue) should illuminate steadily.
+                  <div class="step-tip-box danger">
+                    ⚠️ <strong>Common Gotcha:</strong> Many cheap USB cables are charge-only and lack D+/D- wires. If no COM port appears in Windows, test with a known smartphone data cable!
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Step 3 -->
+            <div class="setup-step-card">
+              <div class="step-num-badge">3</div>
+              <div class="step-content">
+                <div class="step-title">
+                  <span>Step 3: Verify USB-UART Bridge Drivers</span>
+                  <span class="brand-badge">Driver Check</span>
+                </div>
+                <div class="step-desc">
+                  Open Windows <strong>Device Manager &rarr; Ports (COM &amp; LPT)</strong>. You should see one of:
+                  <ul>
+                    <li><code>Silicon Labs CP210x USB to UART Bridge (COM3/4)</code></li>
+                    <li><code>USB-SERIAL CH340 / CH341 (COM5/6)</code></li>
+                    <li><code>USB JTAG/serial debug unit (ESP32-S3/C3/C6 Native USB)</code></li>
+                  </ul>
+                  If you see a yellow triangle, install the CH340 or CP210x driver.
+                </div>
+              </div>
+            </div>
+
+            <!-- Step 4 -->
+            <div class="setup-step-card">
+              <div class="step-num-badge">4</div>
+              <div class="step-content">
+                <div class="step-title">
+                  <span>Step 4: Click [🔌 Connect COM Port]</span>
+                  <span class="brand-badge">Serial Handshake</span>
+                </div>
+                <div class="step-desc">
+                  Click the blue <strong>[Connect COM Port]</strong> button in the top action bar.
+                  The status pill will turn <strong style="color:#10b981;">🟢 Online: Connected to COM3</strong> and the banner will confirm hardware link is ready.
+                </div>
+              </div>
+            </div>
+
+            <!-- Step 5 -->
+            <div class="setup-step-card">
+              <div class="step-num-badge">5</div>
+              <div class="step-content">
+                <div class="step-title">
+                  <span>Step 5: Write or Auto-Generate Code with AI Agent</span>
+                  <span class="brand-badge">Firmware Coding</span>
+                </div>
+                <div class="step-desc">
+                  Open <strong>🤖 AI Agent</strong> (<kbd>Ctrl+I</kbd>) and type what you want to build (e.g. <em>"WiFi Web Server"</em>, <em>"MQTT Telemetry"</em>, <em>"OLED Graphics"</em>). Click <strong>⚡ Auto-Code</strong> to write production C++ code directly into Monaco Editor.
+                </div>
+              </div>
+            </div>
+
+            <!-- Step 6 -->
+            <div class="setup-step-card">
+              <div class="step-num-badge">6</div>
+              <div class="step-content">
+                <div class="step-title">
+                  <span>Step 6: Compile, Flash, and BOOT Button Rules</span>
+                  <span class="brand-badge">Upload & Run</span>
+                </div>
+                <div class="step-desc">
+                  Click <strong>[⚙️ Compile]</strong> to check syntax, then <strong>[⚡ Flash to ESP32]</strong> to upload.
+                  <div class="step-tip-box">
+                    ⚡ <strong>If Flashing gets stuck on <code>Connecting........_____</code>:</strong>
+                    <ul>
+                      <li><strong>ESP32 / S3 / C3 / C6:</strong> Press and HOLD the physical <strong>BOOT</strong> (GPIO 0) button on the board, click Flash, and release when flashing starts.</li>
+                      <li><strong>ESP32-CAM:</strong> Connect <strong>GPIO 0 to GND</strong> with a jumper wire before powering on to enter download mode. Remove jumper after flash.</li>
+                      <li><strong>ESP8266 NodeMCU:</strong> Hold down the <strong>FLASH</strong> button during upload.</li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <span style="font-size: 11px; color: var(--text-muted); margin-right: auto;">
+            All 6 steps validated for ESP32, S3, C3, CAM, C6, and ESP8266.
+          </span>
+          <button id="btn-modal-test-connect" class="btn-workflow btn-connect" style="height: 32px;">🔌 Connect COM Port</button>
+          <button id="btn-modal-close-guide" class="btn-editor-action">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====================================================================
+         ESP HARDWARE PORT INSPECTOR & CHIP DETECTOR MODAL
+         ==================================================================== -->
+    <div id="esp-detector-modal" class="modal-overlay">
+      <div class="modal-dialog" style="max-width: 820px;">
+        <div class="modal-header">
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <div class="brand-icon" style="background: linear-gradient(135deg, #0284c7, #10b981);">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <circle cx="11" cy="11" r="8"/>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+              </svg>
+            </div>
+            <div>
+              <div class="modal-title">ESP Hardware Port Inspector & Chip Detector</div>
+              <div style="font-size: 11px; color: var(--text-secondary);">Real-time USB port query, chip architecture probe, and live hardware diagnostics.</div>
+            </div>
+          </div>
+          <button id="btn-close-detector-modal" class="btn-drawer-ctrl" style="font-size: 18px;">&times;</button>
+        </div>
+        <div class="modal-body">
+          <!-- Status Hero Banner -->
+          <div id="detector-hero-card" class="detector-hero-card disconnected">
+            <div class="detector-hero-left">
+              <div id="detector-chip-badge" class="detector-chip-icon-badge">ESP</div>
+              <div>
+                <div class="detector-hero-title">
+                  <span id="detector-hero-name">No ESP Board Detected</span>
+                  <span id="detector-hero-status-tag" class="detector-hero-status-tag offline">OFFLINE</span>
+                </div>
+                <div id="detector-hero-desc" class="detector-hero-subtitle">
+                  No active serial hardware responding on host USB ports. Connect your ESP board to proceed.
+                </div>
+              </div>
+            </div>
+            <button id="btn-modal-rescan-ports" class="btn-workflow btn-connect" style="height: 32px;">
+              🔄 Rescan Ports
+            </button>
+          </div>
+
+          <!-- Hardware Specifications Grid -->
+          <div id="detector-specs-grid" class="detector-specs-grid">
+            <div class="spec-card">
+              <span class="spec-card-label">Detected Chip Family</span>
+              <span id="spec-chip-family" class="spec-card-value">Unknown</span>
+            </div>
+            <div class="spec-card">
+              <span class="spec-card-label">MCU Architecture</span>
+              <span id="spec-chip-mcu" class="spec-card-value">Xtensa / RISC-V</span>
+            </div>
+            <div class="spec-card">
+              <span class="spec-card-label">COM Port & Speed</span>
+              <span id="spec-chip-port" class="spec-card-value code-font">COM3 @ 115200</span>
+            </div>
+            <div class="spec-card">
+              <span class="spec-card-label">Flash Memory</span>
+              <span id="spec-chip-flash" class="spec-card-value">4MB / 8MB SPI Flash</span>
+            </div>
+            <div class="spec-card">
+              <span class="spec-card-label">SRAM & PSRAM</span>
+              <span id="spec-chip-ram" class="spec-card-value">520 KB SRAM</span>
+            </div>
+            <div class="spec-card">
+              <span class="spec-card-label">Wireless Connectivity</span>
+              <span id="spec-chip-wireless" class="spec-card-value">Wi-Fi & Bluetooth</span>
+            </div>
+            <div class="spec-card">
+              <span class="spec-card-label">USB-UART Bridge / VID:PID</span>
+              <span id="spec-chip-bridge" class="spec-card-value code-font">Silicon Labs / WCH CH340</span>
+            </div>
+            <div class="spec-card">
+              <span class="spec-card-label">Hardware MAC Address</span>
+              <span id="spec-chip-mac" class="spec-card-value code-font">24:6F:28:XX:XX:XX</span>
+            </div>
+          </div>
+
+          <!-- Port Selector & Sync Controls -->
+          <div class="detector-controls-row">
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+              <label style="font-size: 11.5px; font-weight: 600; color: var(--text-secondary);">Select Port:</label>
+              <select id="select-modal-com-ports" class="select-board" style="min-width: 140px;">
+                <option value="COM3" selected>COM3</option>
+              </select>
+              <button id="btn-modal-probe-selected" class="btn-editor-action">🔍 Probe Port</button>
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <button id="btn-modal-sync-board" class="btn-workflow btn-connect" style="height: 32px;" title="Update IDE target board and pinout map to match detected chip">
+                ⚡ Sync Active Board in IDE
+              </button>
+            </div>
+          </div>
+
+          <!-- Simulator Box for Demonstration -->
+          <div class="detector-simulator-box">
+            <div style="font-weight: 600; font-size: 11.5px; color: var(--text-secondary); margin-bottom: 4px;">
+              🧪 Hardware Simulator (Test hardware detection without physical USB cable):
+            </div>
+            <div class="sim-chip-buttons">
+              <button class="sim-chip-btn" data-sim="esp32-devkit">🔌 Connect ESP32 DevKit V1</button>
+              <button class="sim-chip-btn" data-sim="esp32-s3">🔌 Connect ESP32-S3 (AI Vector)</button>
+              <button class="sim-chip-btn" data-sim="esp32-c3">🔌 Connect ESP32-C3 SuperMini</button>
+              <button class="sim-chip-btn" data-sim="esp32-cam">🔌 Connect ESP32-CAM</button>
+              <button class="sim-chip-btn" data-sim="esp32-c6">🔌 Connect ESP32-C6 (Wi-Fi 6)</button>
+              <button class="sim-chip-btn" data-sim="esp8266-nodemcu">🔌 Connect ESP8266 NodeMCU</button>
+              <button class="sim-chip-btn disconnect" data-sim="disconnect">❌ Disconnect Port</button>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <span id="detector-footer-status" style="font-size: 11px; color: var(--text-muted); margin-right: auto;">
+            Continuous port auto-detection active.
+          </span>
+          <button id="btn-close-detector-done" class="btn-workflow btn-connect" style="height: 32px;">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====================================================================
+         WELCOME / GETTING STARTED MODAL SCREEN (SHOWN ON STARTUP)
+         ==================================================================== -->
+    <div id="welcome-modal" class="modal-overlay">
+      <div class="modal-dialog welcome-modal-dialog">
+        <!-- Welcome Hero Header -->
+        <div class="welcome-hero-header">
+          <div class="welcome-hero-brand">
+            <div class="welcome-hero-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+                <rect x="4" y="4" width="16" height="16" rx="2"/>
+                <rect x="9" y="9" width="6" height="6"/>
+                <line x1="9" y1="2" x2="9" y2="4"/>
+                <line x1="15" y1="2" x2="15" y2="4"/>
+                <line x1="9" y1="20" x2="9" y2="22"/>
+                <line x1="15" y1="20" x2="15" y2="22"/>
+              </svg>
+            </div>
+            <div>
+              <div class="welcome-hero-title">
+                <span>Welcome to ESP32 Studio</span>
+                <span class="welcome-version-pill">v2.4 Native</span>
+              </div>
+              <p class="welcome-hero-sub">Universal Embedded C++ Development Environment & Hardware Flasher</p>
+            </div>
+          </div>
+          <button id="btn-close-welcome" class="btn-drawer-ctrl" title="Close and enter workspace">&times;</button>
+        </div>
+
+        <!-- Welcome Body -->
+        <div class="modal-body welcome-body">
+          <div class="welcome-grid">
+            <!-- Left: Start Actions -->
+            <div class="welcome-section">
+              <h4 class="welcome-section-title">🚀 Quick Start</h4>
+              <div class="welcome-actions-list">
+                <button class="welcome-action-card" id="welcome-action-new">
+                  <div class="welcome-card-icon" style="background: rgba(14, 165, 233, 0.15); color: #38bdf8;">📄</div>
+                  <div class="welcome-card-text">
+                    <span class="welcome-card-name">New Blank Sketch</span>
+                    <span class="welcome-card-desc">Create a clean <code>setup()</code> & <code>loop()</code> sketch</span>
+                  </div>
+                </button>
+
+                <button class="welcome-action-card" id="welcome-action-open">
+                  <div class="welcome-card-icon" style="background: rgba(168, 85, 247, 0.15); color: #c084fc;">📂</div>
+                  <div class="welcome-card-text">
+                    <span class="welcome-card-name">Open / Upload File...</span>
+                    <span class="welcome-card-desc">Load any <code>.ino</code>, <code>.cpp</code>, or <code>.h</code> file</span>
+                  </div>
+                </button>
+
+                <button class="welcome-action-card" id="welcome-action-detect">
+                  <div class="welcome-card-icon" style="background: rgba(16, 185, 129, 0.15); color: #10b981;">🔍</div>
+                  <div class="welcome-card-text">
+                    <span class="welcome-card-name">Auto-Detect My ESP Board</span>
+                    <span class="welcome-card-desc">Probe USB ports and identify connected hardware</span>
+                  </div>
+                </button>
+
+                <button class="welcome-action-card" id="welcome-action-ai">
+                  <div class="welcome-card-icon" style="background: rgba(245, 158, 11, 0.15); color: #fbbf24;">🤖</div>
+                  <div class="welcome-card-text">
+                    <span class="welcome-card-name">Write Firmware with AI Agent</span>
+                    <span class="welcome-card-desc">Generate production C++ code from natural language</span>
+                  </div>
+                </button>
+              </div>
+            </div>
+
+            <!-- Right: Starter Projects -->
+            <div class="welcome-section">
+              <h4 class="welcome-section-title">⚡ Starter Templates</h4>
+              <div class="welcome-templates-grid">
+                <div class="welcome-template-card" data-welcome-template="blink">
+                  <span class="template-emoji">⚡</span>
+                  <div>
+                    <span class="template-name">Classic Blink</span>
+                    <span class="template-desc">Built-in LED (GPIO 2)</span>
+                  </div>
+                </div>
+
+                <div class="welcome-template-card" data-welcome-template="bme280-station">
+                  <span class="template-emoji">🌡️</span>
+                  <div>
+                    <span class="template-name">BME280 Station</span>
+                    <span class="template-desc">I2C Temp & Humidity</span>
+                  </div>
+                </div>
+
+                <div class="welcome-template-card" data-welcome-template="wifi-scan">
+                  <span class="template-emoji">📶</span>
+                  <div>
+                    <span class="template-name">WiFi Server</span>
+                    <span class="template-desc">Web dashboard & relay</span>
+                  </div>
+                </div>
+
+                <div class="welcome-template-card" data-welcome-template="esp32-s3-rgb">
+                  <span class="template-emoji">🌈</span>
+                  <div>
+                    <span class="template-name">ESP32-S3 RGB</span>
+                    <span class="template-desc">WS2812 addressable LED</span>
+                  </div>
+                </div>
+
+                <div class="welcome-template-card" data-welcome-template="esp32-c3-beacon">
+                  <span class="template-emoji">📡</span>
+                  <div>
+                    <span class="template-name">ESP32-C3 BLE</span>
+                    <span class="template-desc">RISC-V BLE Beacon</span>
+                  </div>
+                </div>
+
+                <div class="welcome-template-card" data-welcome-template="esp32-cam-stream">
+                  <span class="template-emoji">📷</span>
+                  <div>
+                    <span class="template-name">ESP32-CAM</span>
+                    <span class="template-desc">OV2640 video server</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom: Chip Architecture Row -->
+          <div class="welcome-chips-container">
+            <span style="font-size: 11px; font-weight: 600; color: var(--text-muted); display: block; margin-bottom: 6px;">
+              Select Target Board Architecture:
+            </span>
+            <div class="welcome-hardware-row">
+              <button class="welcome-chip-pill active" data-welcome-board="esp32-devkit">ESP32 DevKit V1</button>
+              <button class="welcome-chip-pill" data-welcome-board="esp32-s3">ESP32-S3 (AI Vector)</button>
+              <button class="welcome-chip-pill" data-welcome-board="esp32-c3">ESP32-C3 SuperMini</button>
+              <button class="welcome-chip-pill" data-welcome-board="esp32-cam">ESP32-CAM OV2640</button>
+              <button class="welcome-chip-pill" data-welcome-board="esp32-c6">ESP32-C6 (Wi-Fi 6)</button>
+              <button class="welcome-chip-pill" data-welcome-board="esp8266-nodemcu">ESP8266 NodeMCU</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Welcome Footer -->
+        <div class="modal-footer welcome-footer">
+          <label class="welcome-checkbox-label">
+            <input type="checkbox" id="welcome-checkbox-show" checked>
+            <span>Show this Welcome Screen on startup</span>
+          </label>
+          <button id="welcome-btn-launch" class="btn-workflow btn-connect" style="height: 34px; padding: 0 18px; font-weight: 700;">
+            🚀 Open Workspace
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Application Logic Module -->
+  <script type="module" src="app.js"></script>
+</body>
+</html>
